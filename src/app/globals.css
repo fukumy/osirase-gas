@@ -1,0 +1,274 @@
+/* ===================================================
+   グローバルスタイル
+   ================================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --orange:      #ff9e79;
+  --orange-dark: #ffb347;
+  --green:       #66bb6a;
+  --red:         #e53935;
+  --bg:          #fdfaf6;
+  --white:       #ffffff;
+  --text:        #333333;
+  --muted:       #999999;
+  --border:      #e8e8e8;
+  --shadow:      0 3px 16px rgba(0, 0, 0, 0.07);
+  --radius:      16px;
+  --font:        'Noto Sans JP', sans-serif;
+}
+
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* ヒーロー */
+.hero {
+  background: linear-gradient(150deg, var(--orange) 0%, var(--orange-dark) 100%);
+  padding: 40px 20px 52px;
+  text-align: center;
+  position: relative;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 32px;
+  background: var(--bg);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.hero-icon {
+  width: 76px; height: 76px;
+  background: var(--white);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem;
+  margin: 0 auto 14px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.14);
+}
+.hero h1 {
+  color: white; font-size: 1.2rem; font-weight: 700;
+  letter-spacing: 0.06em; text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.hero p { color: rgba(255,255,255,0.88); font-size: 0.78rem; margin-top: 4px; }
+
+/* コンテナ */
+.container {
+  flex: 1; padding: 28px 16px 48px;
+  max-width: 520px; margin: 0 auto; width: 100%;
+}
+
+/* カード */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card-title {
+  font-size: 0.97rem; font-weight: 700; color: #555;
+  padding-bottom: 12px; border-bottom: 2.5px solid var(--orange);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* フォーム */
+.form-group { margin-bottom: 14px; }
+label.lbl { display: block; font-size: 0.8rem; font-weight: 500; color: #666; margin-bottom: 5px; }
+label.lbl-req::after { content: ' *'; color: #ff6b6b; }
+input, select, textarea {
+  width: 100%; padding: 11px 13px;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 0.92rem; font-family: var(--font);
+  background: #fafafa; color: var(--text);
+  -webkit-appearance: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255,158,121,0.15); background: var(--white);
+}
+textarea { height: 100px; resize: vertical; line-height: 1.6; }
+
+/* 日時グループ */
+.dt-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dt-row input[type="date"] { flex: 1; min-width: 130px; }
+.tm-wrap { display: flex; gap: 4px; align-items: center; }
+.tm-wrap select { width: auto; padding: 11px 8px; }
+.tm-wrap span { font-size: 0.85rem; color: var(--muted); }
+
+/* 今すぐ送信 */
+.imm-box {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff8f5; border: 1.5px solid #ffd3bc; border-radius: 10px;
+  padding: 11px 13px; cursor: pointer;
+}
+.imm-box input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--orange); flex-shrink: 0; }
+.imm-box label { margin: 0; font-size: 0.87rem; color: #555; cursor: pointer; }
+
+/* ボタン */
+.btn-primary {
+  width: 100%; padding: 15px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+  color: white; font-size: 0.97rem; font-weight: 700;
+  font-family: var(--font); cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255,158,121,0.4);
+  transition: transform .15s, box-shadow .15s;
+  letter-spacing: 0.04em;
+}
+.btn-primary:active  { transform: scale(0.97); box-shadow: none; }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* バッジ */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; }
+.badge-pending { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+.badge-sent    { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+.badge-error   { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+/* 通知一覧 */
+.notice-list { display: flex; flex-direction: column; gap: 10px; }
+.notice-item {
+  background: #fdfaf6; border: 1.5px solid #f0ece5;
+  border-radius: 12px; padding: 13px 14px;
+}
+.notice-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+.notice-ttl  { font-weight: 700; font-size: 0.92rem; color: var(--text); flex: 1; padding-right: 6px; word-break: break-all; }
+.notice-msg  { font-size: 0.8rem; color: #666; line-height: 1.55; margin-bottom: 7px; white-space: pre-wrap; word-break: break-word; }
+.notice-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.notice-time { font-size: 0.72rem; color: var(--muted); }
+.notice-staff{ font-size: 0.72rem; color: #bbb; }
+
+.btn-del {
+  background: none; border: none; color: #ffb3a0;
+  font-size: 0.78rem; cursor: pointer; padding: 3px 7px;
+  border-radius: 6px; transition: background .2s, color .2s; white-space: nowrap;
+}
+.btn-del:hover { background: #ffebe6; color: var(--red); }
+
+/* 空状態 */
+.empty {
+  text-align: center; color: var(--muted);
+  font-size: 0.87rem; padding: 30px 0;
+}
+.empty span { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+
+/* ローディング */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(255,255,255,0.85);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 200; gap: 12px;
+}
+.spinner {
+  width: 42px; height: 42px;
+  border: 4px solid #ffd3bc; border-top-color: var(--orange);
+  border-radius: 50%; animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-overlay p { color: #888; font-size: 0.87rem; }
+
+/* トースト */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  padding: 11px 22px; border-radius: 24px;
+  font-size: 0.86rem; font-weight: 500; color: white;
+  font-family: var(--font);
+  z-index: 300; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  transition: transform .3s ease;
+}
+.toast.show    { transform: translateX(-50%) translateY(0); }
+.toast-success { background: #43a047; }
+.toast-error   { background: var(--red); }
+.toast-info    { background: #039be5; }
+
+/* 区切り */
+.divider {
+  display: flex; align-items: center; gap: 8px;
+  margin: 4px 0 14px; color: #ccc; font-size: 0.78rem;
+}
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #eee; }
+
+/* ヘッダー（管理者ページ用） */
+.header {
+  background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+  color: white; padding: 16px 20px; text-align: center;
+  box-shadow: 0 2px 8px rgba(255,158,121,0.4);
+  position: sticky; top: 0; z-index: 10;
+}
+.header h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.05em; }
+.header p  { font-size: 0.73rem; opacity: 0.9; margin-top: 2px; }
+
+/* ログインカード */
+.login-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: calc(100dvh - 60px); padding: 24px;
+}
+.login-card {
+  background: var(--white); border-radius: 20px; padding: 32px 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center;
+  width: 100%; max-width: 340px;
+}
+.lock-icon { font-size: 2.8rem; margin-bottom: 12px; }
+.login-card h2 { font-size: 1.05rem; color: #555; margin-bottom: 6px; }
+.login-card p  { font-size: 0.78rem; color: var(--muted); margin-bottom: 20px; }
+
+/* セクションラベル（保護者ページ用） */
+.section-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.92rem; font-weight: 700; color: #666; margin-bottom: 14px;
+}
+.section-label::before { content: ''; width: 4px; height: 18px; background: var(--orange); border-radius: 2px; }
+
+/* 保護者ページ通知カード */
+.notify-card {
+  background: var(--white); border-radius: 20px; padding: 22px 18px;
+  box-shadow: var(--shadow); margin-bottom: 24px; text-align: center;
+}
+.notify-card h2 { font-size: 0.97rem; color: #555; margin-bottom: 6px; }
+.notify-card .desc { font-size: 0.79rem; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+
+#notifyBtn {
+  width: 100%; max-width: 300px; padding: 15px;
+  background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+  color: white; border: none; border-radius: 14px;
+  font-size: 1.02rem; font-weight: 700; font-family: var(--font);
+  cursor: pointer; box-shadow: 0 4px 16px rgba(255,158,121,0.45);
+  transition: transform .15s, box-shadow .15s;
+}
+#notifyBtn:active     { transform: scale(0.97); box-shadow: none; }
+#notifyBtn.subscribed { background: linear-gradient(135deg, #a5d6a7, var(--green)); box-shadow: 0 4px 14px rgba(102,187,106,0.3); cursor: default; }
+.notify-note { font-size: 0.75rem; color: #bbb; margin-top: 10px; min-height: 1.1em; }
+
+/* iOS追加ガイド */
+.ios-add-box {
+  background: #fff8f5; border: 1.5px solid #ffd3bc; border-radius: 14px;
+  padding: 16px; font-size: 0.82rem; line-height: 1.75;
+  text-align: left; margin-top: 14px;
+}
+.ios-add-box strong { color: #ff7043; }
+
+.ios-old-box {
+  background: #fff3e0; border: 1.5px solid #ffcc80; border-radius: 14px;
+  padding: 14px; font-size: 0.82rem; color: #e65100;
+  margin-top: 14px; line-height: 1.7;
+}
+
+/* お知らせカード（保護者ページ） */
+.notice-card {
+  background: var(--white); border-radius: 16px; padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid var(--orange);
+}
+.notice-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
+.notice-card p  { font-size: 0.83rem; color: #666; line-height: 1.65; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+.notice-date { font-size: 0.71rem; color: #bbb; background: #f5f5f5; display: inline-block; padding: 2px 10px; border-radius: 10px; }
+
+/* フッター */
+footer { text-align: center; padding: 20px; font-size: 0.7rem; color: #ccc; }

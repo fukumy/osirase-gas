@@ -1,0 +1,58 @@
+# 依存関係
+node_modules/
+/jspm_packages/
+/.pnp/
+.pnp.js
+
+# ビルド成果物
+.next/
+out/
+dist/
+/build/
+.vercel
+*.tsbuildinfo
+
+# 環境変数（重要：絶対にコミットしない）
+.env
+.env*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# .env.example はテンプレートなので含めない（意図的に除外）
+
+# clasp / Google Apps Script
+.clasp.json
+creds.json
+.claspignore
+# GASのソース自体を管理したい場合は以下をコメントアウトしてください
+# gas/
+
+# テストとログ
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+.npm
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+# エディタ/IDE
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# その他
+.temp/
+.cache/

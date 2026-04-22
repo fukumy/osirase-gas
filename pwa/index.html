@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#ff9e79">
+  <meta name="description" content="鹿児島学童クラブの入所申込に関するお知らせをプッシュ通知でお届けします。">
+  <title>鹿児島学童クラブ お知らせ</title>
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- OneSignal SDK -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    // ★★★ ここを変更してください ★★★
+    var ONESIGNAL_APP_ID = 'YOUR_ONESIGNAL_APP_ID';
+
+    // GAS WebアプリのURL（デプロイ後に取得して変更してください）
+    var GAS_URL = 'YOUR_GAS_WEBAPP_URL';
+    // 例: 'https://script.google.com/macros/s/AKfycb.../exec'
+    // ★★★★★★★★★★★★★★★★★★★★
+
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: ONESIGNAL_APP_ID,
+        notifyButton: { enable: false }, // 独自ボタンを使うのでOFF
+        allowLocalhostAsSecureOrigin: true,
+        promptOptions: {
+          slidedown: { enabled: false }  // 独自UIを使うのでOFF
+        }
+      });
+      updateSubscriptionState(OneSignal);
+    });
+
+    async function updateSubscriptionState(OneSignal) {
+      var isPushSupported = OneSignal.Notifications.isPushSupported();
+      var isSubscribed    = await OneSignal.User.PushSubscription.optedIn;
+      renderSubscriptionUI(isPushSupported, isSubscribed);
+    }
+
+    async function handleSubscribeClick() {
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        var isSubscribed = await OneSignal.User.PushSubscription.optedIn;
+        if (isSubscribed) {
+          showToast('✅ すでに通知はオンになっています', 'info');
+          return;
+        }
+        await OneSignal.Notifications.requestPermission();
+        var now = await OneSignal.User.PushSubscription.optedIn;
+        renderSubscriptionUI(true, now);
+        if (now) {
+          showToast('🎉 通知の受信設定が完了しました！', 'success');
+        } else {
+          showToast('⚠️ 通知がブロックされています。ブラウザの設定をご確認ください。', 'warn');
+        }
+      });
+    }
+
+    function renderSubscriptionUI(isSupported, isSubscribed) {
+      var btn    = document.getElementById('subscribeBtn');
+      var status = document.getElementById('subscribeStatus');
+      if (!isSupported) {
+        btn.style.display = 'none';
+        if (status) status.textContent = '⚠️ このブラウザはWebプッシュ通知に対応していません。';
+        return;
+      }
+      if (isSubscribed) {
+        btn.textContent = '✅ お知らせ通知オン';
+        btn.classList.add('subscribed');
+        if (status) status.textContent = '通知はオンになっています。';
+      } else {
+        btn.textContent = '🔔 お知らせを受け取る';
+        btn.classList.remove('subscribed');
+        if (status) status.textContent = '';
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: #fdfaf6;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== ヘッダー ===== */
+    .hero {
+      background: linear-gradient(160deg, #ff9e79 0%, #ffb347 100%);
+      padding: 40px 20px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -24px;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: #fdfaf6;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+    .hero-icon {
+      width: 80px;
+      height: 80px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      margin: 0 auto 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .hero h1 {
+      color: white;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      letter-spacing: 0.05em;
+    }
+    .hero p {
+      color: rgba(255,255,255,0.88);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    /* ===== コンテンツ ===== */
+    .container {
+      flex: 1;
+      padding: 32px 16px 40px;
+      max-width: 480px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ===== 通知登録カード ===== */
+    .subscribe-card {
+      background: white;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    .subscribe-card h2 {
+      font-size: 1rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .subscribe-card p {
+      font-size: 0.82rem;
+      color: #999;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* 通知ボタン */
+    #subscribeBtn {
+      width: 100%;
+      max-width: 320px;
+      padding: 16px;
+      background: linear-gradient(135deg, #ff9e79, #ffb347);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: 'Noto Sans JP', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255,158,121,0.45);
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+      letter-spacing: 0.04em;
+    }
+    #subscribeBtn:active { transform: scale(0.97); box-shadow: none; }
+    #subscribeBtn.subscribed {
+      background: linear-gradient(135deg, #a5d6a7, #66bb6a);
+      box-shadow: 0 4px 16px rgba(102,187,106,0.35);
+      cursor: default;
+    }
+    #subscribeStatus {
+      font-size: 0.78rem;
+      color: #aaa;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    /* iOS追加ガイド */
+    .ios-guide {
+      background: #fff8f5;
+      border: 1.5px solid #ffd3bc;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #888;
+      line-height: 1.7;
+      display: none;
+      text-align: left;
+    }
+    .ios-guide strong { color: #ff7043; }
+
+    /* ===== お知らせ一覧 ===== */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #666;
+      margin-bottom: 14px;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: #ff9e79;
+      border-radius: 2px;
+    }
+
+    .notice-list { display: flex; flex-direction: column; gap: 12px; }
+    .notice-item {
+      background: white;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border-left: 4px solid #ff9e79;
+    }
+    .notice-item h3 {
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .notice-item p {
+      font-size: 0.85rem;
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .notice-date {
+      font-size: 0.72rem;
+      color: #bbb;
+      background: #f5f5f5;
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 0;
+      color: #ccc;
+    }
+    .empty-state span { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+    .empty-state p { font-size: 0.85rem; }
+
+    .load-error {
+      text-align: center;
+      padding: 20px;
+      color: #ffaa80;
+      font-size: 0.85rem;
+    }
+
+    /* ===== トースト ===== */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      padding: 12px 22px;
+      border-radius: 24px;
+      font-size: 0.88rem;
+      font-family: 'Noto Sans JP', sans-serif;
+      z-index: 100;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    #toast.show  { transform: translateX(-50%) translateY(0); }
+    #toast.success { background: #43a047; }
+    #toast.warn    { background: #fb8c00; }
+    #toast.info    { background: #039be5; }
+
+    /* ===== フッター ===== */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.72rem;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ヒーローセクション -->
+<div class="hero">
+  <div class="hero-icon">🏫</div>
+  <h1>鹿児島学童クラブ</h1>
+  <p>入所申込お知らせ配信サービス</p>
+</div>
+
+<div class="container">
+
+  <!-- 通知登録カード -->
+  <div class="subscribe-card">
+    <h2>📲 プッシュ通知を受け取る</h2>
+    <p>受付日や受付開始などの<br>大切なお知らせをお届けします。</p>
+    <button id="subscribeBtn" onclick="handleSubscribeClick()">
+      🔔 お知らせを受け取る
+    </button>
+    <p id="subscribeStatus"></p>
+
+    <!-- iOSユーザー向けガイド -->
+    <div class="ios-guide" id="iosGuide">
+      <strong>📱 iPhoneの方へ</strong><br>
+      通知を受け取るには、このページを<br>
+      「ホーム画面に追加」してから<br>
+      アプリとして起動してください。<br><br>
+      ① Safari下部の共有ボタン <strong>⎋</strong> をタップ<br>
+      ② 「ホーム画面に追加」を選択<br>
+      ③ 追加したアイコンからアプリを起動
+    </div>
+  </div>
+
+  <!-- お知らせ一覧 -->
+  <div class="section-title">お知らせ履歴</div>
+  <div id="noticeList">
+    <div class="empty-state">
+      <span>🔄</span>
+      <p>読み込み中...</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  © 鹿児島学童クラブ<br>お問い合わせはクラブへご連絡ください
+</footer>
+
+<script>
+  // ===================================================
+  // iOS検出 & ガイド表示
+  // ===================================================
+  (function() {
+    var ua = navigator.userAgent;
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    var isStandalone = window.navigator.standalone;
+    if (isIOS && !isStandalone) {
+      document.getElementById('iosGuide').style.display = 'block';
+    }
+  })();
+
+  // Service Worker 登録
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function(err) {
+      console.warn('SW登録失敗:', err);
+    });
+  }
+
+  // ===================================================
+  // お知らせ一覧を読み込む（JSONP経由）
+  // ===================================================
+  window.onload = function() {
+    loadNotices();
+  };
+
+  function loadNotices() {
+    if (!GAS_URL || GAS_URL === 'YOUR_GAS_WEBAPP_URL') {
+      renderNotices([]);
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = GAS_URL + '?action=notices&callback=renderNotices&_=' + Date.now();
+    script.onerror = function() {
+      document.getElementById('noticeList').innerHTML =
+        '<div class="load-error">⚠️ お知らせの読み込みに失敗しました。<br>ネットワークをご確認ください。</div>';
+    };
+    document.head.appendChild(script);
+  }
+
+  window.renderNotices = function(list) {
+    var container = document.getElementById('noticeList');
+    if (!list || list.length === 0) {
+      container.innerHTML =
+        '<div class="empty-state"><span>📭</span><p>現在お知らせはありません</p></div>';
+      return;
+    }
+
+    var html = '<div class="notice-list">';
+    list.forEach(function(n) {
+      html += '<div class="notice-item">';
+      html +=   '<h3>' + escapeHtml(n.title) + '</h3>';
+      html +=   '<p>'  + escapeHtml(n.message) + '</p>';
+      html +=   '<span class="notice-date">📅 ' + escapeHtml(n.sentAt) + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  };
+
+  // ===================================================
+  // ユーティリティ
+  // ===================================================
+  var toastTimer;
+  function showToast(msg, type) {
+    clearTimeout(toastTimer);
+    var toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className   = 'show ' + (type || 'info');
+    toastTimer = setTimeout(function() { toast.className = ''; }, 3500);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+</script>
+</body>
+</html>

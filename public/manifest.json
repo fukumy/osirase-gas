@@ -1,0 +1,14 @@
+{
+  "name": "鹿児島学童クラブ お知らせ",
+  "short_name": "学童お知らせ",
+  "description": "入所申込に関する大切なお知らせをプッシュ通知でお届けします。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdfaf6",
+  "theme_color": "#ff9e79",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

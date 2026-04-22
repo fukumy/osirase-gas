@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>お知らせ | 鹿児島学童クラブ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: #fdfaf6; color: #333;
+      display: flex; flex-direction: column;
+    }
+
+    /* ヒーロー */
+    .hero {
+      background: linear-gradient(150deg, #ff9e79 0%, #ffb347 100%);
+      padding: 40px 20px 52px; text-align: center; position: relative;
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+      height: 32px; background: #fdfaf6;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+    .hero-icon {
+      width: 76px; height: 76px; background: white; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 2.2rem;
+      margin: 0 auto 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.14);
+    }
+    .hero h1 { color: white; font-size: 1.2rem; font-weight: 700; letter-spacing: 0.06em; text-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+    .hero p  { color: rgba(255,255,255,0.88); font-size: 0.78rem; margin-top: 4px; }
+
+    /* コンテンツ */
+    .container { flex: 1; padding: 28px 16px 48px; max-width: 500px; margin: 0 auto; width: 100%; }
+
+
+    /* お知らせ一覧 */
+    .section-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.92rem; font-weight: 700; color: #666; margin-bottom: 14px;
+    }
+    .section-label::before { content: ''; width: 4px; height: 18px; background: #ff9e79; border-radius: 2px; }
+
+    .notice-list { display: flex; flex-direction: column; gap: 12px; }
+    .notice-item {
+      background: white; border-radius: 16px; padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #ff9e79;
+    }
+    .notice-item h3 { font-size: 0.95rem; font-weight: 700; color: #333; margin-bottom: 6px; line-height: 1.4; }
+    .notice-item p  { font-size: 0.83rem; color: #666; line-height: 1.65; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+    .notice-date { font-size: 0.71rem; color: #bbb; background: #f5f5f5; display: inline-block; padding: 2px 10px; border-radius: 10px; }
+
+    .loading-state, .empty-state { text-align: center; padding: 40px 0; color: #ccc; }
+    .loading-state span, .empty-state span { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+    .empty-state p, .loading-state p { font-size: 0.83rem; }
+
+    /* トースト */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      padding: 11px 22px; border-radius: 24px;
+      font-size: 0.86rem; font-weight: 500; color: white;
+      font-family: 'Noto Sans JP', sans-serif;
+      z-index: 100; pointer-events: none; white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2); transition: transform .3s ease;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.ok   { background: #43a047; }
+    #toast.warn { background: #fb8c00; }
+
+    footer { text-align: center; padding: 20px; font-size: 0.7rem; color: #ccc; }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ヒーローセクション -->
+<div class="hero">
+  <div class="hero-icon">🏫</div>
+  <h1>鹿児島学童クラブ</h1>
+  <p>入所申込お知らせ配信サービス</p>
+</div>
+
+<div class="container">
+
+
+  <!-- お知らせ一覧 -->
+  <div class="section-label">お知らせ履歴</div>
+  <div id="noticeList">
+    <div class="loading-state"><span>🔄</span><p>読み込み中...</p></div>
+  </div>
+
+</div>
+
+<footer>© 鹿児島学童クラブ</footer>
+
+<script>
+
+  // =====================================================
+  // お知らせ一覧を google.script.run で取得
+  // =====================================================
+  window.onload = function() {
+    google.script.run
+      .withSuccessHandler(renderNotices)
+      .withFailureHandler(function() {
+        document.getElementById('noticeList').innerHTML =
+          '<div class="empty-state"><span>⚠️</span><p>読み込みに失敗しました</p></div>';
+      })
+      .getSentNotices();
+  };
+
+  function renderNotices(list) {
+    var el = document.getElementById('noticeList');
+    if (!list || list.length === 0) {
+      el.innerHTML = '<div class="empty-state"><span>📭</span><p>現在、お知らせはありません</p></div>';
+      return;
+    }
+    var html = '<div class="notice-list">';
+    list.forEach(function(n) {
+      html += '<div class="notice-item">';
+      html +=   '<h3>' + esc(n.title) + '</h3>';
+      html +=   '<p>'  + esc(n.message) + '</p>';
+      html +=   '<span class="notice-date">📅 ' + esc(n.sentAt) + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+    el.innerHTML = html;
+  }
+
+  // =====================================================
+  // ユーティリティ
+  // =====================================================
+  var _tt;
+  function showToast(msg, type) {
+    clearTimeout(_tt);
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = 'show ' + (type || '');
+    _tt = setTimeout(function() { t.className = ''; }, 3500);
+  }
+
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>
